@@ -10,9 +10,18 @@ function withHeaders(res: Response): Response {
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   return res;
 }
-const server = Bun.serve({
-  port: Number(process.env.PORT) || 9001,
-  async fetch(request) {
+function servePreview(fetch: (request: Request) => Promise<Response>) {
+  if (process.env.PORT) return Bun.serve({ port: Number(process.env.PORT), fetch });
+  for (let port = 9001; port <= 9020; port++) {
+    try {
+      return Bun.serve({ port, fetch });
+    } catch (err) {
+      if ((err as { code?: string }).code !== "EADDRINUSE" || port === 9020) throw err;
+    }
+  }
+  throw new Error("No free port found between 9001 and 9020");
+}
+const server = servePreview(async (request) => {
     if (request.method !== "GET" && request.method !== "HEAD") return withHeaders(new Response("Not found", { status: 404 }));
     let pathname;
     try {
@@ -35,8 +44,11 @@ const server = Bun.serve({
       const file = Bun.file(resolved);
       if (await file.exists()) return withHeaders(new Response(file));
     }
-    const notFound = Bun.file(join(ROOT, "404.html"));
-    return withHeaders(new Response((await notFound.exists()) ? notFound : "Not found", { status: 404 }));
-  },
+  const notFound = Bun.file(join(ROOT, "404.html"));
+  return withHeaders(new Response((await notFound.exists()) ? notFound : "Not found", { status: 404 }));
 });
-console.log(`Previewing public/ on http://localhost:${server.port}`);
+if (!process.env.PORT && server.port !== 9001) {
+  console.log(`Port 9001 is in use; previewing public/ on http://localhost:${server.port}`);
+} else {
+  console.log(`Previewing public/ on http://localhost:${server.port}`);
+}
