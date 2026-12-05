@@ -167,6 +167,7 @@ describe("bun create shibumi .", () => {
     git("add", "-A");
     git("commit", "-q", "-m", "site");
     expect(adopt().code).toBe(0);
+    expect(existsSync(join(work, "public", "httpd.conf"))).toBe(true);
     const pkg = readPackage();
     expect(pkg.scripts["ship:setup"]).toBe(
       "bun scripts/ship.ts --setup --static --output-dir public --no-spa"

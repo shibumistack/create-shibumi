@@ -1,3 +1,5 @@
+import { basename, dirname } from "path";
+
 export const TEMPLATES = ["static", "full-stack", "blog"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
 
@@ -11,6 +13,7 @@ export interface ParsedArgs {
   adopt: boolean;
   spa: boolean;
   name?: string;
+  parentDir?: string;
   template?: TemplateId;
 }
 
@@ -134,12 +137,22 @@ export function parseArgs(argv: string[]): ParseResult {
     };
   }
   if (positionals.length === 1) {
-    if (positionals[0] === ".") {
+    const rawTarget = positionals[0]!;
+    if (rawTarget === ".") {
       args.adopt = true;
     } else {
-      const err = validateName(positionals[0]!);
-      if (err) return { ok: false, error: err };
-      args.name = positionals[0]!;
+      const trimmed = rawTarget.replace(/\/+$/, "");
+      if (trimmed.includes("/")) {
+        const name = basename(trimmed);
+        const err = validateName(name);
+        if (err) return { ok: false, error: err };
+        args.name = name;
+        args.parentDir = dirname(trimmed);
+      } else {
+        const err = validateName(rawTarget);
+        if (err) return { ok: false, error: err };
+        args.name = rawTarget;
+      }
     }
   }
 

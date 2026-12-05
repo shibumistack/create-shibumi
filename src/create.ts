@@ -98,6 +98,10 @@ export async function createProject(
     throw new CreateError(nameError, 2);
   }
 
+  if (!existsSync(opts.parentDir)) {
+    throw new CreateError(`Parent directory does not exist: ${opts.parentDir}`);
+  }
+
   const dest = join(opts.parentDir, opts.name);
   if (existsSync(dest)) {
     throw new CreateError(

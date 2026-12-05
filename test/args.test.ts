@@ -78,6 +78,13 @@ describe("parseArgs", () => {
     expect(ok(["a1.b_c-d"]).name).toBe("a1.b_c-d");
   });
 
+  it("accepts a relative or absolute target path and validates its folder name", () => {
+    expect(ok(["./sites/my-app"])).toMatchObject({ name: "my-app", parentDir: "./sites" });
+    expect(ok(["/tmp/work/my-app/"])).toMatchObject({ name: "my-app", parentDir: "/tmp/work" });
+    expect(err(["/tmp/work/My App"])).toContain("Invalid project name");
+    expect(err(["/tmp/work/.."])).toContain("Invalid project name");
+  });
+
   it("requires name and template with --yes", () => {
     expect(err(["--yes"])).toBe("--yes requires a project name.");
     expect(err(["my-app", "--yes"])).toContain("--yes requires --template");
@@ -130,6 +137,6 @@ describe("parseArgs", () => {
     // Adopting is not scaffolding, so --yes needs no name and no template.
     expect(ok([".", "--yes"]).yes).toBe(true);
     expect(err([".", "--template", "blog"])).toContain("--template does not apply");
-    expect(err(["./nested"])).toContain("Invalid project name");
+    expect(ok(["./nested"])).toMatchObject({ adopt: false, name: "nested", parentDir: "." });
   });
 });

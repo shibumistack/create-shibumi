@@ -2,7 +2,7 @@
 
 import { cancel, confirm, intro, isCancel, log, outro, select, spinner, text } from "@clack/prompts";
 import { existsSync, readFileSync, readdirSync } from "fs";
-import { join } from "path";
+import { join, resolve } from "path";
 import {
   AdoptError,
   adoptProject,
@@ -347,6 +347,7 @@ async function main(): Promise<void> {
     deployNow = answer;
   }
 
+  const displayTarget = args.parentDir ? join(args.parentDir, name) : name;
   const s = spinner();
   s.start("Creating project");
   let dest: string;
@@ -354,7 +355,7 @@ async function main(): Promise<void> {
     const result = await createProject(
       {
         name,
-        parentDir: process.cwd(),
+        parentDir: args.parentDir ? resolve(args.parentDir) : process.cwd(),
         template,
         git: args.git,
         install: args.install,
@@ -366,7 +367,7 @@ async function main(): Promise<void> {
       }
     );
     dest = result.dest;
-    s.stop(`Created ${name}`);
+    s.stop(`Created ${displayTarget}`);
     // Receipt: the finished transcript documents what actually happened.
     log.success("Template copied");
     if (args.git) log.success("Git initialized; nothing committed, the first commit is yours");
@@ -402,7 +403,7 @@ async function main(): Promise<void> {
 
   log.message(
     [
-      `${accent("next")}  cd ${name}`,
+      `${accent("next")}  cd ${displayTarget}`,
       `      bun dev           ${dim("start the dev server (ctrl+c stops it)")}`,
       deployNow
         ? `      bun ship          ${dim("deploy your first commit")}`

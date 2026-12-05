@@ -94,6 +94,7 @@ export interface ShipStatic {
     spa: boolean;
   }): Record<string, string>;
   staticServerSource(outputDir: string): string;
+  staticHttpdConf(has404: boolean): string;
   staticOutputDirProblem(value: string): string | undefined;
 }
 
@@ -244,6 +245,15 @@ export async function adoptProject(opts: AdoptOptions): Promise<AdoptResult> {
     mkdirSync(join(opts.root, "scripts"), { recursive: true });
     writeFileSync(join(opts.root, "scripts", "static-server.ts"), opts.ship.staticServerSource(opts.outputDir), { mode: 0o644 });
     written.push("scripts/static-server.ts");
+  } else if (!opts.buildScript) {
+    // Plain static sites use busybox httpd -c /www/httpd.conf; writing it here
+    // lets `docker compose up` work locally without waiting for `bun ship`.
+    const httpdPath = join(opts.root, opts.outputDir, "httpd.conf");
+    if (!existsSync(httpdPath)) {
+      const has404 = existsSync(join(opts.root, opts.outputDir, "404.html"));
+      writeFileSync(httpdPath, opts.ship.staticHttpdConf(has404), { mode: 0o644 });
+      written.push(`${opts.outputDir}/httpd.conf`);
+    }
   }
 
   return { written, kept, scripts: added, dependency };
