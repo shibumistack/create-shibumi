@@ -39,12 +39,12 @@ writeFileSync(
 
 const env = process.env;
 
-// Anything that points git at another repository, config or credential path.
+// Anything that points git at another repository, config, fixture override, or credential path.
 for (const key of Object.keys(env)) {
-  if (/^GIT_/.test(key)) delete env[key];
+  if (/^(GIT_|SHIBUMI_FAKE_)/.test(key)) delete env[key];
 }
-// SSH agent and askpass helpers: tests must never reach real keys.
-for (const key of ["SSH_AUTH_SOCK", "SSH_AGENT_PID", "SSH_ASKPASS", "SSH_ASKPASS_REQUIRE", "GPG_AGENT_INFO", "GNUPGHOME"]) {
+// SSH agent, askpass, GPG, and GitHub CLI credentials: tests must never reach real keys/tokens.
+for (const key of ["SSH_AUTH_SOCK", "SSH_AGENT_PID", "SSH_ASKPASS", "SSH_ASKPASS_REQUIRE", "GPG_AGENT_INFO", "GNUPGHOME", "GH_TOKEN", "GITHUB_TOKEN"]) {
   delete env[key];
 }
 
@@ -58,8 +58,8 @@ Object.assign(env, {
   GIT_COMMITTER_NAME: "Test",
   GIT_COMMITTER_EMAIL: "test@example.com",
   GIT_TERMINAL_PROMPT: "0",
-  // Belt and braces for anything that still shells out to the real ssh.
-  GIT_SSH_COMMAND: "ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null",
+  // Fail closed if anything accidentally invokes real git-over-SSH instead of fakes.
+  GIT_SSH_COMMAND: "false",
   TZ: "UTC",
 });
 

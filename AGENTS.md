@@ -1,6 +1,6 @@
 # Agent Notes
 
-This is the public source for the `create-shibumi` npm package, the Shibumi Stack scaffolder. The release plan and contracts live in the shibumistack.dev repo at `.plans/cli-vps-release.md`; site copy at shibumistack.dev is the product contract and is never walked back.
+This is the public source for the `create-shibumi` npm package, the Shibumi Stack scaffolder. Site copy at shibumistack.dev is the product contract and is never walked back.
 
 ## Commands
 
