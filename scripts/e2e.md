@@ -4,7 +4,7 @@ These checks use a disposable full-stack project generated from `bun pm pack`, w
 
 ## Prerequisites
 
-Use Bun >=1.4.4, Git, an authenticated GitHub CLI, Docker with cross-platform builds for the VPS architecture, and an SSH target with known host keys. Browser checks use `agent-browser@0.41.2` through bunx and require its browser installation:
+Use Bun >=1.5.0, Git, an authenticated GitHub CLI, Docker with cross-platform builds for the VPS architecture, and an SSH target with known host keys. Browser checks use `agent-browser@0.41.2` through bunx and require its browser installation:
 
 ```sh
 bunx --bun agent-browser@0.41.2 install

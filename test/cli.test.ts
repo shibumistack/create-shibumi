@@ -41,13 +41,13 @@ describe("cli", () => {
       const script = `import { mock } from 'bun:test';
         const args = await import(${JSON.stringify(argsPath)});
         const versionProblem = args.bunVersionProblem;
-        mock.module(${JSON.stringify(argsPath)}, () => ({...args, bunVersionProblem: () => versionProblem('1.4.3')}));
+        mock.module(${JSON.stringify(argsPath)}, () => ({...args, bunVersionProblem: () => versionProblem('1.4.9')}));
         process.argv = ['bun', ${JSON.stringify(CLI)}, ...${JSON.stringify(args)}];
         await import(${JSON.stringify(CLI)});`;
       const proc = Bun.spawnSync([process.execPath, "--eval", script], { cwd: work, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
       expect(proc.exitCode).toBe(2);
       expect(proc.stdout.toString()).toBe("");
-      expect(proc.stderr.toString()).toContain("needs Bun 1.4.4 or newer");
+      expect(proc.stderr.toString()).toContain("needs Bun 1.5.0 or newer");
       expect(proc.stderr.toString()).toContain("bun upgrade");
       expect(readdirSync(work)).toEqual([]);
     }

@@ -7,7 +7,7 @@ This is the public source for the `create-shibumi` npm package, the Shibumi Stac
 ```sh
 bun install
 bun test        # CLI tests only (bunfig scopes test root to ./test)
-bun check       # native checker (Bun >=1.4.4); check script uses --no-script
+bun check       # native checker (Bun >=1.5.0); check script uses --no-script
 bun sync:ship   # re-vendor Ship client from the locked immutable snapshot
 ```
 
@@ -43,7 +43,7 @@ This package's own release steps keep their home in `PUBLISHING.md`; that file n
 
 ## Gotchas
 
-- Runtime floor is Bun 1.4.4: keep `MINIMUM_BUN`, package/template engines, the CI minimum-version job and onboarding requirements aligned. The CLI checks before all paths, including `--print-installer`. Package check scripts must use `bun check --no-script` to avoid recursive script dispatch. No direct `typescript` dependency is needed; keep `@types/bun`.
+- Runtime floor is Bun 1.5.0: keep `MINIMUM_BUN`, package/template engines, the CI minimum-version job and onboarding requirements aligned. The CLI checks before all paths, including `--print-installer`. Package check scripts must use `bun check --no-script` to avoid recursive script dispatch. No direct `typescript` dependency is needed; keep `@types/bun`.
 
 - `bun run verify:packed` uses `bun pm pack` and runs without a source checkout dependency. Live tests are separate from normal `bun test`; `SHIBUMI_E2E=1 bun run test:e2e:matrix /absolute/target.json` actually replaces, commits, pushes and deploys the dedicated fixture.
 - Live fixture safety must validate every effective fetch and push URL (`git remote get-url --all origin` and `--push --all origin`), including Git rewrites, before setup, deployment, rollback and direct pushes. Checking only the fetch URL misses `pushurl` and `pushInsteadOf`.

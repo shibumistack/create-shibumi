@@ -2,7 +2,7 @@
 
 Scaffold a Bun full-stack app, Markdown blog, or static site as source you own, with no Shibumi runtime dependency.
 
-Requires **Bun 1.4.4 or newer** and Git. Run `bun --version` to check or `bun upgrade` to update. The CLI exits before writing files on older Bun versions.
+Requires **Bun 1.5.0 or newer** and Git. Run `bun --version` to check or `bun upgrade` to update. The CLI exits before writing files on older Bun versions.
 
 ## Quick start
 

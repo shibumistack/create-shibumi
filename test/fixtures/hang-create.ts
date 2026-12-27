@@ -15,7 +15,7 @@ await createProject(
   },
   async () => {
     console.log("HANGING");
-    await new Promise(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 60_000));
     return { ok: true, code: 0 };
   }
 );
